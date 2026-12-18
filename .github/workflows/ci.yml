@@ -6,8 +6,8 @@ permissions:
   contents: read
 
 jobs:
-  foundation:
-    name: Foundation (${{ matrix.arch }})
+  checks:
+    name: Reservation API (${{ matrix.arch }})
     strategy:
       fail-fast: false
       matrix:

@@ -44,9 +44,15 @@ object includes its effective status and original deadline.
 | `POST /api/reservations/{id}/confirm` | Reservation ID | `200` with the confirmed reservation. |
 | `DELETE /api/reservations/{id}` | Reservation ID | `204` with no body. Keep the cancelled row for retries. |
 
-Return `404` for an unknown resource or reservation. Return `422` for missing
-or invalid input. Require a positive JSON integer for `quantity` and a non-empty,
-case-sensitive key of up to 255 printable ASCII characters after trimming.
+Route IDs use canonical decimal digits in the range `1` through
+`9223372036854775807`. Reject signs, whitespace, leading zeros and out-of-range
+values with `422`. Return `404` when a valid ID has no matching row.
+
+Require a positive JSON integer for `quantity` with no numeric upper bound.
+Missing or invalid input, including strings, fractions and exponent notation,
+returns `422`. Any positive integer above available capacity returns `409`,
+even when it exceeds `PHP_INT_MAX`. The idempotency key is non-empty,
+case-sensitive and limited to 255 printable ASCII characters after trimming.
 
 ### Creation and retries
 
@@ -71,7 +77,9 @@ Conflicts leave the reservation unchanged. The first successful transition wins.
 
 ## Transaction boundary
 
-All three writes follow the same order in a PostgreSQL `READ COMMITTED` transaction.
+Each write executes `SET TRANSACTION ISOLATION LEVEL READ COMMITTED` as the
+first statement after `BEGIN`, before any lookup. This leaves the connection
+default intact for subsequent requests. All three writes follow the same order.
 
 1. Identify the resource and lock its row with `SELECT … FOR UPDATE`. For confirm
    and cancel, a preliminary reservation lookup may supply only the resource ID.

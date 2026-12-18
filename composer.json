@@ -30,7 +30,7 @@
         "check": [
             "@composer check-platform-reqs",
             "@php vendor/bin/phpunit",
-            "@php vendor/bin/phpstan analyse --no-progress",
+            "@php vendor/bin/phpstan analyse --no-progress --memory-limit=512M",
             "@php vendor/bin/pint --test"
         ],
         "post-autoload-dump": [

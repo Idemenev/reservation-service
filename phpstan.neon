@@ -8,4 +8,6 @@ parameters:
         - bootstrap/app.php
         - bootstrap/providers.php
         - config
+        - database/migrations
+        - routes
         - tests

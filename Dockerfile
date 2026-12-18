@@ -1,7 +1,8 @@
 FROM php:8.5-cli
 
+# Octane uses pgrep from procps to stop Swoole workers.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends libpq-dev unzip \
+    && apt-get install -y --no-install-recommends libpq-dev procps unzip \
     && rm -rf /var/lib/apt/lists/* \
     && docker-php-ext-install -j"$(nproc)" pcntl pdo_pgsql
 
