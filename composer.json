@@ -1,0 +1,48 @@
+{
+    "$schema": "https://getcomposer.org/schema.json",
+    "name": "reservation-service/api",
+    "type": "project",
+    "description": "A reservation API built with Laravel and PostgreSQL.",
+    "require": {
+        "php": "~8.5.0",
+        "ext-pcntl": "*",
+        "ext-pdo_pgsql": "*",
+        "ext-swoole": "^6.2",
+        "laravel/framework": "^13.30",
+        "laravel/octane": "^2.28"
+    },
+    "require-dev": {
+        "larastan/larastan": "^3.16",
+        "laravel/pint": "^1.27",
+        "phpunit/phpunit": "^12.5.12"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "check": [
+            "@composer check-platform-reqs",
+            "@php vendor/bin/phpunit",
+            "@php vendor/bin/phpstan analyse --no-progress",
+            "@php vendor/bin/pint --test"
+        ],
+        "post-autoload-dump": [
+            "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
+            "@php artisan package:discover --ansi"
+        ],
+        "pre-package-uninstall": [
+            "Illuminate\\Foundation\\ComposerScripts::prePackageUninstall"
+        ]
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true
+    }
+}

@@ -1,0 +1,36 @@
+services:
+    app:
+        build: .
+        user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+        environment:
+            COMPOSER_HOME: /tmp/composer
+        volumes:
+            - .:/app
+        ports:
+            - "127.0.0.1:8000:8000"
+        depends_on:
+            postgres:
+                condition: service_healthy
+        healthcheck:
+            test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/up"]
+            interval: 5s
+            timeout: 3s
+            retries: 10
+
+    postgres:
+        image: postgres:18
+        environment:
+            POSTGRES_DB: ${DB_DATABASE}
+            POSTGRES_USER: ${DB_USERNAME}
+            POSTGRES_PASSWORD: ${DB_PASSWORD:?Run bin/setup first}
+        volumes:
+            - postgres-data:/var/lib/postgresql
+            - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+            interval: 2s
+            timeout: 3s
+            retries: 15
+
+volumes:
+    postgres-data:

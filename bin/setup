@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+
+if [ ! -f .env ]; then
+    password=$(openssl rand -hex 24)
+    cp .env.example .env
+    chmod 600 .env
+    printf '\nDB_PASSWORD=%s\nHOST_UID=%s\nHOST_GID=%s\n' "$password" "$(id -u)" "$(id -g)" >> .env
+fi
+
+docker compose build app
+docker compose run --rm --no-deps app composer install --no-interaction --prefer-dist
+if grep -q '^APP_KEY=$' .env; then
+    docker compose run --rm --no-deps app php artisan key:generate
+fi
+
+docker compose up --wait

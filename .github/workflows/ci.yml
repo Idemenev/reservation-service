@@ -1,0 +1,30 @@
+name: CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  foundation:
+    name: Foundation (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build and start services
+        run: bin/setup
+      - name: Check Octane over HTTP
+        run: test "$(curl --noproxy 127.0.0.1 --max-time 5 -fsS -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/up)" = 200
+      - name: Check dependencies, tests, static analysis and formatting
+        run: docker compose exec -T app composer check
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs

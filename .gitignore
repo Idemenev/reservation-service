@@ -1,0 +1,11 @@
+/.env
+/.env.*
+!/.env.example
+/auth.json
+/vendor
+/.phpunit.cache
+/.phpunit.result.cache
+/.idea
+/.vscode
+.DS_Store
+*.log
