@@ -20,7 +20,7 @@ final readonly class ReservationService
     {
         return DB::transaction(function () use ($input): ReservationDto {
             DB::statement('SET TRANSACTION ISOLATION LEVEL READ COMMITTED');
-            $at = $this->lockForReservation($input->resourceId);
+            $at = $this->lockResourceAndGetDecisionTime($input->resourceId);
 
             $existing = Reservation::query()
                 ->where('resource_id', $input->resourceId)
@@ -63,7 +63,7 @@ final readonly class ReservationService
         return DB::transaction(function () use ($id, $target): ReservationDto {
             DB::statement('SET TRANSACTION ISOLATION LEVEL READ COMMITTED');
             $resourceId = Reservation::query()->findOrFail($id, ['resource_id'])->resource_id;
-            $at = $this->lockForReservation($resourceId);
+            $at = $this->lockResourceAndGetDecisionTime($resourceId);
             $reservation = Reservation::query()->findOrFail($id);
 
             if ($reservation->status !== $target) {
@@ -79,7 +79,7 @@ final readonly class ReservationService
         });
     }
 
-    private function lockForReservation(int $id): CarbonImmutable
+    private function lockResourceAndGetDecisionTime(int $id): CarbonImmutable
     {
         Resource::query()->lockForUpdate()->findOrFail($id);
 
